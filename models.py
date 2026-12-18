@@ -9,6 +9,7 @@ from langchain_ollama import ChatOllama
 from sentence_transformers import CrossEncoder
 
 import config
+from ollama_runtime import ensure_ollama_running
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 llm_instance = None
@@ -30,30 +31,6 @@ reranker = CrossEncoder(
     model_kwargs={"torch_dtype": torch.float16} if DEVICE == "cuda" else {},
 )
 print("✅ Reranker 模型載入完成！")
-def ensure_ollama_running():
-    """確保 Ollama 背景服務已啟動，若未啟動則自動拉起"""
-    try:
-        if requests.get("http://localhost:11434", timeout=2).status_code == 200:
-            return
-    except Exception:
-        pass
-
-    print("⚠️ 偵測到 Ollama 服務未啟動，正在背景啟動...")
-    subprocess.Popen(
-        ["ollama", "serve"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for _ in range(30):
-        try:
-            if requests.get("http://localhost:11434", timeout=2).status_code == 200:
-                print("✅ Ollama 服務已啟動！")
-                return
-        except Exception:
-            time.sleep(2)
-    raise RuntimeError("❌ 無法連線至 Ollama (http://localhost:11434)，請確認是否已完成安裝。")
-
-
 def ensure_model_available(model_name: str):
     """檢查本地是否已有指定模型，若無則自動執行 ollama pull"""
     try:
