@@ -38,7 +38,7 @@ def create_interface():
                 try:
                     t0 = time.time()
                     llm = models.get_llm()
-                    state.vector_db = setup_state.vector_db(file_paths, print_all_chunks=bool(show_all))
+                    state.vector_db = documents.setup_vector_db(file_paths, print_all_chunks=bool(show_all))
                     models.warmup_llm(llm)
                     elapsed = time.time() - t0
                     file_list_str = "\n".join([f"• {name}" for name in state.processed_files])
