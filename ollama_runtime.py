@@ -13,6 +13,10 @@ def ensure_ollama_installed():
         return
     if "COLAB_RELEASE_TAG" not in os.environ:
         raise RuntimeError("找不到 Ollama。請先在此執行環境安裝 Ollama。")
+    if not shutil.which("zstd"):
+        print("正在安裝 zstd...")
+        subprocess.run(["apt-get", "update"], check=True)
+        subprocess.run(["apt-get", "install", "-y", "zstd"], check=True)
     print("正在 Colab 安裝 Ollama...")
     subprocess.run(
         ["bash", "-o", "pipefail", "-c", "curl -fsSL https://ollama.com/install.sh | sh"],
