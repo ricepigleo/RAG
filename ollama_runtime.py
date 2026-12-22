@@ -1,8 +1,25 @@
 """Lightweight Ollama service startup helpers."""
+import os
+import shutil
 import subprocess
 import time
 
 import requests
+
+
+def ensure_ollama_installed():
+    """Install Ollama in a Colab runtime when the executable is missing."""
+    if shutil.which("ollama"):
+        return
+    if "COLAB_RELEASE_TAG" not in os.environ:
+        raise RuntimeError("找不到 Ollama。請先在此執行環境安裝 Ollama。")
+    print("正在 Colab 安裝 Ollama...")
+    subprocess.run(
+        ["bash", "-o", "pipefail", "-c", "curl -fsSL https://ollama.com/install.sh | sh"],
+        check=True,
+    )
+    if not shutil.which("ollama"):
+        raise RuntimeError("Ollama 安裝後仍找不到執行檔。")
 
 
 def ensure_ollama_running():
@@ -13,6 +30,7 @@ def ensure_ollama_running():
     except requests.RequestException:
         pass
 
+    ensure_ollama_installed()
     print("⚠️ 偵測到 Ollama 服務未啟動，正在背景啟動...")
     subprocess.Popen(
         ["ollama", "serve"],
