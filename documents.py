@@ -317,7 +317,7 @@ def setup_vector_db(file_paths: list[str], print_all_chunks: bool = config.PRINT
         raise ValueError("沒有可用的文本內容可建立向量資料庫，請確認檔案內容是否為空。")
 
     new_db_dir = tempfile.mkdtemp(prefix="chroma_rag_")
-    db = Chroma.from_documents(final_docs, embeddings, persist_directory=new_db_dir)
+    db = Chroma.from_documents(final_docs, models.embeddings, persist_directory=new_db_dir)
     state.current_db_dir = new_db_dir
     state.processed_files[:] = loaded_names
     return db
