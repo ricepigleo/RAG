@@ -109,8 +109,8 @@ def create_interface():
                 try:
                     llm = models.get_llm(
                         top_p=float(top_p_val),
-                        max_new_tokens=4096,
-                        num_ctx=2048,
+                        max_new_tokens=2048,
+                        num_ctx=8192,
                     )
                     doc_chain = rag.setup_combine_chain(llm)
                     answer, sources = rag.process_complex_question(
