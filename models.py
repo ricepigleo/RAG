@@ -1,36 +1,20 @@
-"""Ollama, embedding, and reranker model setup."""
+"""Ollama model setup and persistent model service clients."""
 import subprocess
 import time
 
 import requests
-import torch
-from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_ollama import ChatOllama
-from sentence_transformers import CrossEncoder
 
 import config
+from model_client import RemoteEmbeddings, RemoteReranker
 from ollama_runtime import ensure_ollama_running
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 llm_instance = None
 current_llm_config = None
+embeddings = RemoteEmbeddings()
+reranker = RemoteReranker()
 
-print(f"🖥️ 偵測運算裝置: {DEVICE}")
-print("⏳ 正在載入 Embedding 模型...")
-embeddings = HuggingFaceEmbeddings(
-    model_name=config.EMBEDDING_MODEL_NAME,
-    model_kwargs={"device": DEVICE},
-    encode_kwargs={"normalize_embeddings": True, "batch_size": 32},
-)
-print("✅ Embedding 模型載入完成！")
 
-print("⏳ 正在載入 Cross-Encoder Reranker 模型...")
-reranker = CrossEncoder(
-    config.RERANKER_MODEL_NAME,
-    device=DEVICE,
-    model_kwargs={"torch_dtype": torch.float16} if DEVICE == "cuda" else {},
-)
-print("✅ Reranker 模型載入完成！")
 def ensure_model_available(model_name: str):
     """檢查本地是否已有指定模型，若無則自動執行 ollama pull"""
     try:
@@ -66,7 +50,7 @@ def get_llm(
             top_p=top_p,
             num_predict=max_new_tokens,
             num_ctx=num_ctx,
-            keep_alive="30m",
+            keep_alive=-1,
         )
         current_llm_config = target_config
     return llm_instance
