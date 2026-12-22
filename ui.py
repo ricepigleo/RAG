@@ -39,7 +39,6 @@ def create_interface():
                     t0 = time.time()
                     llm = models.get_llm()
                     state.vector_db = documents.setup_vector_db(file_paths, print_all_chunks=bool(show_all))
-                    models.warmup_llm(llm)
                     elapsed = time.time() - t0
                     file_list_str = "\n".join([f"• {name}" for name in state.processed_files])
                     chunks_display = (
@@ -48,7 +47,7 @@ def create_interface():
                         else "無文本片段"
                     )
                     return (
-                        f"✅ 處理與預熱完成（耗時 {elapsed:.1f} 秒），共 {len(state.all_chunk_texts)} 個片段！已載入：\n"
+                        f"✅ 處理完成（耗時 {elapsed:.1f} 秒），共 {len(state.all_chunk_texts)} 個片段！已載入：\n"
                         f"{file_list_str}\n\n請切換至「2. 問答查詢」分頁開始提問。"
                     ), chunks_display
                 except Exception as e:

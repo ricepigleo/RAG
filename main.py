@@ -1,11 +1,10 @@
-"""Start the local RAG web application."""
-
-
+"""Start the RAG web application."""
 if __name__ == "__main__":
     from ollama_runtime import ensure_ollama_running
+    from model_client import ensure_model_service
 
-    # Start Ollama before importing the UI and loading the embedding models.
     ensure_ollama_running()
+    ensure_model_service()
 
     import ui
 
