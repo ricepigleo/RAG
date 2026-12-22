@@ -87,6 +87,15 @@ def create_interface():
                     step=0.05,
                     label="生成參數：Top-p 核心抽樣（預設 0.9，數值越低回答越收斂保守）",
                 )
+            with gr.Row():
+                max_tokens_slider = gr.Slider(
+                    minimum=256, maximum=16384, value=4096, step=256,
+                    label="回答生成上限 Max new tokens",
+                )
+                context_slider = gr.Slider(
+                    minimum=2048, maximum=32768, value=8192, step=1024,
+                    label="上下文視窗 Num ctx",
+                )
             decomp_checkbox = gr.Checkbox(
                 label="啟用複合問題拆解（會多呼叫 LLM 2～3 次，單一問題請保持未勾選）",
                 value=False,
@@ -99,18 +108,21 @@ def create_interface():
                 interactive=False,
             )
 
-            def on_ask_click(question, fetch_k_val, top_n_val, top_p_val, use_decomp):
+            def on_ask_click(question, fetch_k_val, top_n_val, top_p_val, max_tokens_val, context_val, use_decomp):
                 if state.vector_db is None:
                     return "⚠️ 請先至「1. 文件上傳與處理」分頁上傳並處理文件！", ""
                 if not question or not question.strip():
                     return "⚠️ 請先輸入問題。", ""
             
+                if int(max_tokens_val) >= int(context_val):
+                    return "⚠️ 上下文視窗需大於回答生成上限，才能容納問題與文件。", ""
+
                 t0 = time.time()
                 try:
                     llm = models.get_llm(
                         top_p=float(top_p_val),
-                        max_new_tokens=4096,
-                        num_ctx=8192,
+                        max_new_tokens=int(max_tokens_val),
+                        num_ctx=int(context_val),
                     )
                     doc_chain = rag.setup_combine_chain(llm)
                     answer, sources = rag.process_complex_question(
@@ -149,6 +161,8 @@ def create_interface():
                     fetch_k_slider,
                     top_n_slider,
                     top_p_slider,
+                    max_tokens_slider,
+                    context_slider,
                     decomp_checkbox,
                 ],
                 outputs=[answer_output, full_sources_output],
